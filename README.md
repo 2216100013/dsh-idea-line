@@ -1,6 +1,6 @@
 # IDEA 源码跳转 · Open source lines in IntelliJ IDEA
 
-在 DeepSeek Harness（DSH）聊天里右键带行号的可点击文件引用，选择 **在 IntelliJ IDEA 中打开 · L行号**。普通左键仍打开 DSH 预览；纯文本路径不会自动变成链接。
+在 DeepSeek Harness（DSH）聊天里右键带行号的可点击文件引用，选择 **在 IntelliJ IDEA 中打开 · L行号**（菜单项前是 IntelliJ IDEA 自己的图标）。普通左键仍打开 DSH 预览；纯文本路径不会自动变成链接。
 
 ## 安装与使用
 

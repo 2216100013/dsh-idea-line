@@ -85,3 +85,28 @@ test('client contributes only line-bearing file actions and does not launch unti
   await action.run();
   assert.deepEqual(calls, [['/local-idea-line/open', body]]);
 });
+
+test('client paints the menu item with the IDEA glyph from the contextMenu.icon slot', async () => {
+  let plugin, iconKey, Icon, contribution;
+  const react = { createElement: (type, props, ...children) => ({ type, props, children }) };
+  const require = id => { if (id === 'react') return react; throw new Error('unexpected require: ' + id); };
+  runInNewContext(await readFile(new URL('./client.js', import.meta.url), 'utf8'), {
+    window: { __ModuleLoader__: { load: mod => { plugin = mod.factory(require); } } }, AbortSignal,
+    fetch: async () => ({ ok: true, json: async () => ({ ok: true }) }),
+  });
+  plugin.apply({ effect: fn => fn(), locale: { register() {}, bind: () => key => key },
+    slots: {
+      inject: (name, callback) => { callback(); return () => {}; },
+      register: (spec, component) => { assert.equal(spec.name, 'contextMenu.icon'); iconKey = spec.key; Icon = component; return () => {}; },
+    },
+    contextMenus: { register(spec) { contribution = spec; }, notify() {} } });
+  assert.equal(iconKey, 'idea-line.open');
+  const rendered = Icon();
+  assert.equal(rendered.type, 'span');
+  const html = rendered.props.dangerouslySetInnerHTML.__html;
+  assert.match(html, /^<svg[^>]*width="16" height="16"[^>]*viewBox="0 0 64 64"/);
+  assert.match(html, /id="dsh-idea-line-gradient-0"/);
+  assert.match(html, /id="dsh-idea-line-gradient-1"/);
+  assert.match(html, /id="dsh-idea-line-clip"/);
+  assert.equal(contribution.resolve(body)[0].icon.key, 'idea-line.open');
+});
